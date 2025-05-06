@@ -72,11 +72,47 @@ public class Atleta {
      *
      * @param evento el evento en el que el atleta ha conseguido la marca
      * @param marca la marca conseguida por el atleta
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException
      */
-    public void anyadirMarcaEnEvento(int evento, double marca) {
+    /*public void anyadirMarcaEnEvento(int evento, double marca) {
         // https://en.wikipedia.org/wiki/Decathlon#Benchmarks
         MarcaEnEvento nuevaMarca = new MarcaEnEvento(evento, marca);
         nuevaMarca.calcularPuntosEvento();
+        marcas[evento] = nuevaMarca;
+        calcularPuntos();
+    }
+     */
+    public void anyadirMarcaEnEvento(int evento, double marca)
+            throws MarcaNegativaException {
+
+        if (marca < 0) {
+
+            throw new MarcaNegativaException("La marca no puede ser negativa");
+        }
+        
+        MarcaEnEvento nuevaMarca = null;
+        
+        switch (evento) {
+
+            case MarcaEnEvento.CIEN_METROS:
+                nuevaMarca = new MarcaEnEvento100m(marca);
+                break;
+            case MarcaEnEvento.CUATROCIENTOS_METROS:
+                nuevaMarca = new MarcaEnEvento400m(marca);
+                break;
+            case MarcaEnEvento.LAZAMIENTO_DE_PESO:
+                nuevaMarca = new MarcaEnEventoLanzamientoPeso(marca);
+                break;
+            case MarcaEnEvento.SALTO_DE_ALTURA:
+                nuevaMarca = new MarcaEnEventoSaltoAltura(marca);
+                break;
+            case MarcaEnEvento.SALTO_DE_LONGITUD:
+                nuevaMarca = new MarcaEnEventoSaltoLongitud(marca);
+                break;
+            default:
+                break;
+        }
+        
         marcas[evento] = nuevaMarca;
         calcularPuntos();
     }

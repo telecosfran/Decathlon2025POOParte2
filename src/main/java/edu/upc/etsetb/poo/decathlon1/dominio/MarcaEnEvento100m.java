@@ -8,27 +8,23 @@ package edu.upc.etsetb.poo.decathlon1.dominio;
  *
  * @author paco.gutierrez
  */
-public class MarcaEnEvento100m extends MarcaEnEventoDePista{
-    
-        public static double A = 25.4347;
-        public static double B = 18;    
-        public static double C = 1.81;
-        
-        public MarcaEnEvento100m(double marca){
-        
-            super(marca);
-        }
-        
-        @Override
-        public String toString() {
-            
-            String nombreEvento = "100 metros lisos";
-            StringBuilder sb = new StringBuilder();
-            
-            sb.append(String.format("%-21s", nombreEvento + ":"));
-            sb.append(" marca=").append(marca).append(" ").append("segundos")
-            .append(", puntos=").append(puntos);
+public class MarcaEnEvento100m extends MarcaEnEventoDePista {
 
-            return sb.toString();
-        }
+    public static double A = 25.4347;
+    public static double B = 18;
+    public static double C = 1.81;
+
+    public MarcaEnEvento100m(double marca) {
+
+        super(marca);
+        calcularPuntosEvento(A, B, C, marca);
+    }
+
+    @Override
+    public String toString() {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("100 metros lisos: ").append("marca=").append(marca).append(" segundos, puntos=").append(puntos);
+        return sb.toString();
+    }
 }

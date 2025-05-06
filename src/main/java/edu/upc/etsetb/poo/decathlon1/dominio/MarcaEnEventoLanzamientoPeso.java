@@ -17,19 +17,16 @@ public class MarcaEnEventoLanzamientoPeso extends MarcaEnEventoDeCampo {
     public MarcaEnEventoLanzamientoPeso(double marca){
         
         super(marca);
-    
+        calcularPuntosEvento(A, B, C, marca);
+
     }
     
     @Override
     public String toString() {
             
-            String nombreEvento = "Lanzamiento de peso";
-            StringBuilder sb = new StringBuilder();
-            
-            sb.append(String.format("%-21s", nombreEvento + ":"));
-            sb.append(" marca=").append(marca).append(" ").append("metros")
-            .append(", puntos=").append(puntos);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Lanzamiento de peso: ").append("marca=").append(marca).append(" metros, puntos=").append(puntos);
+        return sb.toString();
 
-            return sb.toString();
         }
 }

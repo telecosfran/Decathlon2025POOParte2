@@ -17,19 +17,14 @@ public class MarcaEnEventoSaltoLongitud extends MarcaEnEventoDeCampo{
     public MarcaEnEventoSaltoLongitud(double marca){
         
         super(marca);
-    
+        calcularPuntosEvento(A, B, C, marca);
     }
     
     @Override
     public String toString() {
             
-            String nombreEvento = "Salto de longitud";
-            StringBuilder sb = new StringBuilder();
-            
-            sb.append(String.format("%-21s", nombreEvento + ":"));
-            sb.append(" marca=").append(marca).append(" ").append("centimetros")
-            .append(", puntos=").append(puntos);
-
-            return sb.toString();
+        StringBuilder sb = new StringBuilder();
+        sb.append("Salto de longitud: ").append("marca=").append(marca).append(" centimetros, puntos=").append(puntos);
+        return sb.toString();
         }
 }
