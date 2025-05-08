@@ -4,6 +4,11 @@ import edu.upc.etsetb.poo.decathlon1.dominio.Atleta;
 import edu.upc.etsetb.poo.decathlon1.dominio.Clasificacion;
 import edu.upc.etsetb.poo.decathlon1.dominio.MarcaEnEvento;
 import edu.upc.etsetb.poo.decathlon1.dominio.Competicion;
+import edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException;
+import edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException;
+import edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException;
+import edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException;
+import edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException;
 import edu.upc.etsetb.poo.decathlon1.iu.InterficieUsuario;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,21 +21,20 @@ public class Controlador {
     /**
      * Código entero indicativo de que todo ha ido bien
      */
-    public static final int RESULTADO_OK = 0;
+    //public static final int RESULTADO_OK = 0;
     /**
      * Código de error indicativo de que no hay atletas inscritos
      */
-    public static final int NO_ATLETAS_INSCRITOS = 1;
+    //public static final int NO_ATLETAS_INSCRITOS = 1;
     /**
      * Código de error indicativo de que el número de inscripción es erróneo
      */
-    public static final int NUM_INSCRIPCION_ERRONEO = 2;
+    //public static final int NUM_INSCRIPCION_ERRONEO = 2;
     /**
      * Código de error indicativo de que el número indicativo del evento es
      * erróneo
      */
-    public static final int TIPO_DE_EVENTO_ERRONEO = 3;
-
+    //public static final int TIPO_DE_EVENTO_ERRONEO = 3;
     /**
      * El contenedor de atletas: un mapa que mapea un atleta (valor) con su
      * número de inscripción (clave)
@@ -50,7 +54,7 @@ public class Controlador {
     private InterficieUsuario iu;
 
     /**
-     * Método constructor de la clase. Se le pasa la información correspondiente
+     * Método constructor de la clase.Se le pasa la información correspondiente
      * a la competición y la crea.Dependiendo del valor del argumento inicializa
      * este método puede invocar Controlador::inicializaConAtletasYMarcas
      * Iniciales() para inscribir atletas y añadir marcas y así no tener que
@@ -64,18 +68,24 @@ public class Controlador {
      * método Controlador:inicializaConAtletasYMarcasIniciales() para inscribir
      * atletas y añadir sus marcas, o no (en este último caso no se inscribirían
      * atletas ni se añadiría ninguna marca)
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException
      */
     public Controlador(String nombre, String fecha,
-            String lugar, InterficieUsuario iu, boolean inicializa) {
-        
+            String lugar, InterficieUsuario iu, boolean inicializa)
+            throws NoAtletasInscritosException, NumInscripcionException,
+            TipoEventoException, MarcaNegativaException {
+
         this.competicion = new Competicion(nombre, fecha, lugar);
         this.iu = iu;
         this.atletas = new HashMap<>();
         this.clasificacion = null;
-        
-        if(inicializa){
-            
-             inicializaConAtletasYMarcasIniciales();
+
+        if (inicializa) {
+
+            inicializaConAtletasYMarcasIniciales();
         }
     }
 
@@ -86,7 +96,7 @@ public class Controlador {
      * @param nacionalidad Nacionalidad del Atleta.
      */
     public void inscribirAtleta(String nombre, String nacionalidad) {
-        
+
         int numInscripcion = competicion.obtenerSiguienteNumInscripcion();
         Atleta atleta = new Atleta(nombre, nacionalidad, numInscripcion);
         atletas.put(numInscripcion, atleta);
@@ -98,7 +108,7 @@ public class Controlador {
      * @return Devuelve un String con los datos de la competición.
      */
     public String getInfoCompeticion() {
-        
+
         return competicion.toString();
     }
 
@@ -108,33 +118,35 @@ public class Controlador {
      * @return Devuelve el número de inscritos en la competición.
      */
     public int getNumInscritosEnCompeticion() {
-        
+
         return competicion.getNumInscritos();
     }
 
     /**
-     * Devuelve el String generado con el método Atleta::toString() con todos 
-     * los datos del atleta cuyo número de inscripción es pasado como argumento 
-     * si ese número de inscripción es correcto; si no lo es devuelve un 
-     * mensaje de error
+     * Devuelve el String generado con el método Atleta::toString() con todos
+     * los datos del atleta cuyo número de inscripción es pasado como argumento
+     * si ese número de inscripción es correcto; si no lo es devuelve un mensaje
+     * de error
      *
      * @param numInscripcion Número de inscripción del atleta.
-     * @return Si el número de inscripción es correcto, devuelve un String con 
-     * los datos del atleta con ese número de inscripción; en caso contrario 
+     * @return Si el número de inscripción es correcto, devuelve un String con
+     * los datos del atleta con ese número de inscripción; en caso contrario
      * devuelve el String InterficieUsuario.NUM_INSCRIPCION_ERRONEO_STR
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
      */
-    public String getInfoAtleta(int numInscripcion) {
-        
-        Atleta atleta = atletas.get(numInscripcion);
-        if (atleta != null) {
-            return atleta.toString();
-        } else {
-            return InterficieUsuario.NUM_INSCRIPCION_ERRONEO_STR;
+    public String getInfoAtleta(int numInscripcion)
+            throws NumInscripcionException {
+
+        if (numInscripcion < 0 || numInscripcion > competicion.getNumInscritos()) {
+
+            throw new NumInscripcionException("Numero de inscripcion erroneo");
         }
+        Atleta atleta = atletas.get(numInscripcion);
+        return atleta.toString();
     }
 
     /**
-     * Añade un marca para determinado evento y atleta. Devuelve el valor 0
+     * Añade un marca para determinado evento y atleta.Devuelve el valor 0
      * (Controlador.RESULTADO_OK) si se ha podido añadir; devuelve valores
      * distintos de cero (ver return debajo) si aún no hay ningún atleta
      * inscrito, el número de inscripción del atleta es erróneo, o el número de
@@ -154,24 +166,38 @@ public class Controlador {
      * Controlador.TIPO_DE_EVENTO_ERRONEO si el identificador del evento (un
      * entero) no es correcto (recordad que los identificadores de evento van de
      * 1 a MarcaEnEvento.NUM_EVENTOS);
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException
      */
-    public int anyadirMarcaEnEventoDeUnAtleta(int numInscripcion, int evento, double marca) {
-        
+    //public int anyadirMarcaEnEventoDeUnAtleta(int numInscripcion, int evento, double marca)
+    public void anyadirMarcaEnEventoDeUnAtleta(int numInscripcion, int evento, double marca)
+            throws NoAtletasInscritosException, NumInscripcionException,
+            TipoEventoException, MarcaNegativaException {
+
         if (atletas.isEmpty()) {
-        return NO_ATLETAS_INSCRITOS;
+            //return NO_ATLETAS_INSCRITOS;
+            throw new NoAtletasInscritosException("No hay atletas inscritos");
         }
 
         Atleta atleta = atletas.get(numInscripcion);
         if (atleta == null) {
-            return NUM_INSCRIPCION_ERRONEO;
+            //return NUM_INSCRIPCION_ERRONEO;
+            throw new NumInscripcionException("Numero de inscripcion erroneo");
         }
 
         if (evento < 0 || evento >= MarcaEnEvento.NUM_EVENTOS) {
-            return TIPO_DE_EVENTO_ERRONEO;
+            //return TIPO_DE_EVENTO_ERRONEO;
+            throw new TipoEventoException("Tipo de evento erroneo");
         }
 
+        if (marca < 0) {
+
+            throw new MarcaNegativaException("La marca es negativa");
+        }
         atleta.anyadirMarcaEnEvento(evento, marca);
-        return RESULTADO_OK;
+        //return RESULTADO_OK;
     }
 
     /**
@@ -188,17 +214,22 @@ public class Controlador {
      * Un String con la clasificación de los 'numAtletas' mejores atletas<br>
      * El String InterficieUsuario.NO_ATLETAS_INSCRITOS_STR si no se ha inscrito
      * ningún atleta<br>
-     * El String InterficieUsuario.NUM_ATLETAS_ERRONEO_STR si el número de inscripción
-     * pasado no es correcto
+     * El String InterficieUsuario.NUM_ATLETAS_ERRONEO_STR si el número de
+     * inscripción pasado no es correcto
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException
      */
-    public String getClasificacion(int numAtletas) {
-        
+    public String getClasificacion(int numAtletas)
+            throws NoAtletasInscritosException, NumeroDeAtletasException {
+
         if (atletas.isEmpty()) {
-        return InterficieUsuario.NO_ATLETAS_INSCRITOS_STR;
+            //return InterficieUsuario.NO_ATLETAS_INSCRITOS_STR;
+            throw new NoAtletasInscritosException("ERROR: Aún no hay ningún atleta inscrito.");
         }
 
         if (numAtletas < 1 || numAtletas > atletas.size()) {
-            return InterficieUsuario.NUM_ATLETAS_ERRONEO_STR;
+            //return InterficieUsuario.NUM_ATLETAS_ERRONEO_STR;
+            throw new NumeroDeAtletasException("ERROR: Número de atletas erróneo.");
         }
 
         clasificacion = new Clasificacion(numAtletas);
@@ -223,8 +254,14 @@ public class Controlador {
      * anyadirMarcaEnEventoDeUnAtleta(i, 3, 199);<br>
      * anyadirMarcaEnEventoDeUnAtleta(i, 4, 50.32);<br>
      *
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException
      */
-    public void inicializaConAtletasYMarcasIniciales() {
+    public void inicializaConAtletasYMarcasIniciales()
+            throws NoAtletasInscritosException, NumInscripcionException,
+            TipoEventoException, MarcaNegativaException {
         // Codigo para poblar atletas y marcas
         // Se abre el periodo de inscripciones
         inscribirAtleta("Kevin Mayer", "FRA");      // 800 pts por prueba
