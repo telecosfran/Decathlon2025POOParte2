@@ -1,6 +1,14 @@
 package edu.upc.etsetb.poo.decathlon1.iu;
 
 import edu.upc.etsetb.poo.decathlon1.casosdeuso.Controlador;
+import edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException;
+import edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException;
+import edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException;
+import edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException;
+import edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Scanner;
 
@@ -85,8 +93,14 @@ public class InterficieUsuario {
      * el caracter ':'
      * @param contrInitAtletasYMarcas true si se desea que el controlador debe
      * inicializar el grupo de atletas y marcas o no.
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException
      */
-    public InterficieUsuario(String detallesCompeticion, boolean contrInitAtletasYMarcas) {
+    public InterficieUsuario(String detallesCompeticion, boolean contrInitAtletasYMarcas)
+            throws NoAtletasInscritosException, NumInscripcionException,
+            TipoEventoException, MarcaNegativaException {
 
         String[] partes = detallesCompeticion.split(SEPARADOR);
         if (partes.length != 3) {
@@ -104,10 +118,10 @@ public class InterficieUsuario {
      * tiene el nombre y la nacionalidad de un atleta respectivamente.
      */
     public void inscribirAtleta(String[] args) {
-        
-            if (args.length < 3) {
-                console.println(CMD_ERRONEO_STR);
-                return;
+
+        if (args.length < 3) {
+            console.println(CMD_ERRONEO_STR);
+            return;
         }
         controlador.inscribirAtleta(args[1], args[2]);
     }
@@ -116,7 +130,7 @@ public class InterficieUsuario {
      * Obtiene los datos de la competición y los presenta por pantalla.
      */
     public void mostrarCompeticion() {
-        
+
         console.println(controlador.getInfoCompeticion());
 
     }
@@ -127,9 +141,12 @@ public class InterficieUsuario {
      * muestra por consola la información del atleta con ese número de
      * inscripción * @param args Un array de Strings que en su segunda posición
      * tiene la representación textual del número de inscripción.
+     *
+     * @param args
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
      */
-    public void mostrarAtleta(String[] args) {
-        
+    public void mostrarAtleta(String[] args) throws NumInscripcionException {
+
         if (args.length < 2) {
             console.println(CMD_ERRONEO_STR);
             return;
@@ -160,6 +177,7 @@ public class InterficieUsuario {
      * del identificador de un evento y de una marca, en la segunda, tercera y
      * cuarta posición del array args, respectivamente.
      */
+    /*
     public void anyadirMarcaEnEventoDeUnAtleta(String[] args) {
         
          if (args.length < 4) {
@@ -191,6 +209,33 @@ public class InterficieUsuario {
             console.println(CMD_ERRONEO_STR);
         }
     }
+     */
+    public void anyadirMarcaEnEventoDeUnAtleta(String[] args) {
+        if (args.length < 4) {
+            console.println(CMD_ERRONEO_STR);
+            return;
+        }
+
+        try {
+            int numInscripcion = Integer.parseInt(args[1]);
+            int evento = Integer.parseInt(args[2]);
+            double marca = Double.parseDouble(args[3]);
+
+            controlador.anyadirMarcaEnEventoDeUnAtleta(numInscripcion, evento, marca);
+            console.println(MARCA_ANYADIDA_STR);
+
+        } catch (NumberFormatException e) {
+            console.println(CMD_ERRONEO_STR);
+        } catch (NoAtletasInscritosException e) {
+            console.println(NO_ATLETAS_INSCRITOS_STR);
+        } catch (NumInscripcionException e) {
+            console.println(NUM_INSCRIPCION_ERRONEO_STR);
+        } catch (TipoEventoException e) {
+            console.println(TIPO_DE_EVENTO_ERRONEO_STR);
+        } catch (MarcaNegativaException e) {
+            console.println("ERROR: La marca no puede ser negativa.");
+        }
+    }
 
     /**
      * A este argumento se le pasa la representación textual de un número entero
@@ -204,8 +249,9 @@ public class InterficieUsuario {
      *
      * @param args Los argumentos del comando.
      */
-    public void mostrarClasificacion(String[] args) {
-        
+    public void mostrarClasificacion(String[] args)
+            throws NoAtletasInscritosException, NumeroDeAtletasException {
+
         if (args.length < 2) {
             console.println(CMD_ERRONEO_STR);
             return;
@@ -213,7 +259,14 @@ public class InterficieUsuario {
         try {
             int numAtletas = Integer.parseInt(args[1]);
             console.println(controlador.getClasificacion(numAtletas));
+            //} catch (NumberFormatException e) {
+            //  console.println(NUM_ATLETAS_ERRONEO_STR);
+            //}
         } catch (NumberFormatException e) {
+            console.println(NUM_ATLETAS_ERRONEO_STR);
+        } catch (NoAtletasInscritosException e) {
+            console.println(NO_ATLETAS_INSCRITOS_STR);
+        } catch (NumeroDeAtletasException e) {
             console.println(NUM_ATLETAS_ERRONEO_STR);
         }
     }
@@ -228,18 +281,25 @@ public class InterficieUsuario {
         console.println("mostrarAtleta:<numInscripcion>");
         console.println("anyadirMarca:<numInscripcion>:<evento>:<marca>");
         console.println("mostrarClasificacion:<numAtletas>");
-        console.println("salir");    }
+        console.println("salir");
+    }
 
     /**
-     * Este método recibe un comando y lo ejecuta. Si el comando pasado como
-     * parámetro es erróneo, el método debe indicarlo mediante un mensaje.
-     * Utilizad la constante de tipo String definida en la clase para ello.
+     * Este método recibe un comando y lo ejecuta.Si el comando pasado como
+     * parámetro es erróneo, el método debe indicarlo mediante un
+     * mensaje.Utilizad la constante de tipo String definida en la clase para
+     * ello.
      *
      * @param comando String con el comando.
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException
      */
-    public void ejecutaComando(String comando) {
-        
-         if (comando == null || comando.trim().isEmpty()) {
+    public void ejecutaComando(String comando)
+            throws NumInscripcionException, NoAtletasInscritosException,
+            NumeroDeAtletasException {
+
+        if (comando == null || comando.trim().isEmpty()) {
             console.println(CMD_ERRONEO_STR);
             return;
         }
@@ -306,9 +366,14 @@ public class InterficieUsuario {
      * Muestra el menú y va pidiendo y ejecutando los comandos que el usuario va
      * introduciendo hasta que se introduce el comando de acabar la ejecución
      * del programa.
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
+     * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException
      */
-    public void start() {
-       mostrarOpciones();
+    public void start()
+            throws NumInscripcionException, NoAtletasInscritosException,
+            NumeroDeAtletasException {
+        mostrarOpciones();
         String comando = "";
         while (true) {
             console.print("\n> ");
@@ -317,6 +382,7 @@ public class InterficieUsuario {
                 break;
             }
             ejecutaComando(comando);
-        }    }
+        }
+    }
 
 }
