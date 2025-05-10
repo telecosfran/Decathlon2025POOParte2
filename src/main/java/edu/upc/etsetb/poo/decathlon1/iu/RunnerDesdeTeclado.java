@@ -37,7 +37,6 @@ public class RunnerDesdeTeclado {
             System.out.println("Lugar: " + lugar);
             System.out.println("============================================");
             iu.mostrarOpciones();
-            iu.mostrarOpciones();
             System.out.println(">>Entra un comando");
             comando = lectorComandos.nextLine();
             while (!comando.equalsIgnoreCase("FI")) {

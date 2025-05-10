@@ -178,10 +178,10 @@ public abstract class MarcaEnEvento {
      */
     public static String getListaEventos() {
         return "Lista de eventos:\n"
-                + "[0]    100 metros lisos\t"
-                + "[1]    Salto de longitud\t"
-                + "[2]    Lanzamiento de peso\t"
-                + "[3]    Salto de altura\t"
+                + "[0]    100 metros lisos    "
+                + "[1]    Salto de longitud    "
+                + "[2]    Lanzamiento de peso    "
+                + "[3]    Salto de altura    "
                 + "[4]    400 metros lisos";
     }
 
