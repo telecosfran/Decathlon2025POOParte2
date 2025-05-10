@@ -1,14 +1,12 @@
 package edu.upc.etsetb.poo.decathlon1.iu;
 
 import edu.upc.etsetb.poo.decathlon1.casosdeuso.Controlador;
+import edu.upc.etsetb.poo.decathlon1.dominio.MarcaEnEvento;
 import edu.upc.etsetb.poo.decathlon1.dominio.MarcaNegativaException;
 import edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException;
 import edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException;
 import edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException;
 import edu.upc.etsetb.poo.decathlon1.dominio.TipoEventoException;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Scanner;
 
@@ -275,13 +273,15 @@ public class InterficieUsuario {
      * Presenta por consola el menú del programa.
      */
     public void mostrarOpciones() {
-        console.println("\nComandos disponibles:");
-        console.println("mostrarCompeticion");
-        console.println("inscribirAtleta:<nombre>:<nacionalidad>");
-        console.println("mostrarAtleta:<numInscripcion>");
-        console.println("anyadirMarca:<numInscripcion>:<evento>:<marca>");
-        console.println("mostrarClasificacion:<numAtletas>");
-        console.println("salir");
+        console.println("Opciones: ");
+        console.println("   ay                               Ayuda");
+        console.println("   ia:nombre:nacionalidad           Inscribir atleta");
+        console.println("   mc                               Mostrar datos de la competición");
+        console.println("   ma:num_atleta                    Mostrar datos de un atleta");
+        console.println("   am:num_atleta:num_evento:marca   Añadir marca de un evento a un atleta");
+        console.println("   cl:num_atletas                   Mostrar clasificación");
+        console.println("   fi                               Fin");
+        console.println(MarcaEnEvento.getListaEventos());
     }
 
     /**
@@ -305,10 +305,16 @@ public class InterficieUsuario {
         }
 
         String[] args = comando.split(SEPARADOR);
-        String cmd = args[0];
+        String cmd = args[0].toLowerCase();
 
         switch (cmd) {
-            case "mostrarCompeticion":
+            case "ay":
+                if (args.length != 1) {
+                    console.println(CMD_ERRONEO_STR);
+                } else {
+                    mostrarOpciones();
+                }
+                break;
             case "mc":
                 if (args.length != 1) {
                     console.println(CMD_ERRONEO_STR);
@@ -317,7 +323,6 @@ public class InterficieUsuario {
                 }
                 break;
 
-            case "inscribirAtleta":
             case "ia":
                 if (args.length != 3) {
                     console.println(CMD_ERRONEO_STR);
@@ -326,7 +331,6 @@ public class InterficieUsuario {
                 }
                 break;
 
-            case "mostrarAtleta":
             case "ma":
                 if (args.length != 2) {
                     console.println(CMD_ERRONEO_STR);
@@ -335,7 +339,6 @@ public class InterficieUsuario {
                 }
                 break;
 
-            case "anyadirMarca":
             case "am":
                 if (args.length != 4) {
                     console.println(CMD_ERRONEO_STR);
@@ -344,7 +347,6 @@ public class InterficieUsuario {
                 }
                 break;
 
-            case "mostrarClasificacion":
             case "cl":
                 if (args.length != 2) {
                     console.println(CMD_ERRONEO_STR);
@@ -352,11 +354,9 @@ public class InterficieUsuario {
                     mostrarClasificacion(args);
                 }
                 break;
-
-            case "salir":
+            case "fi":
                 console.println("Finalizando programa...");
                 break;
-
             default:
                 console.println(CMD_ERRONEO_STR);
         }
@@ -366,6 +366,7 @@ public class InterficieUsuario {
      * Muestra el menú y va pidiendo y ejecutando los comandos que el usuario va
      * introduciendo hasta que se introduce el comando de acabar la ejecución
      * del programa.
+     *
      * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumInscripcionException
      * @throws edu.upc.etsetb.poo.decathlon1.dominio.NoAtletasInscritosException
      * @throws edu.upc.etsetb.poo.decathlon1.dominio.NumeroDeAtletasException
@@ -378,7 +379,7 @@ public class InterficieUsuario {
         while (true) {
             console.print("\n> ");
             comando = lector.nextLine().trim();
-            if (comando.equals("salir")) {
+            if (comando.equals("fi")) {
                 break;
             }
             ejecutaComando(comando);
